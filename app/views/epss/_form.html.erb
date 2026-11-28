@@ -1,0 +1,22 @@
+<%= form_with(model: eps, local: true) do |form| %>
+  <% if eps.errors.any? %>
+    <div id="error_explanation">
+      <h2><%= pluralize(eps.errors.count, "error") %> prohibited this eps from being saved:</h2>
+
+      <ul>
+      <% eps.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="field">
+    <%= form.label :\ %>
+    <%= form.text_field :\, id: :eps_\ %>
+  </div>
+
+  <div class="actions">
+    <%= form.submit %>
+  </div>
+<% end %>

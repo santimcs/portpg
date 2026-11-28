@@ -3,19 +3,28 @@ class TickersController < ApplicationController
 
   # GET /tickers
   # GET /tickers.json
-  def index
-    if params[:keywords].present?
-      @keywords = params[:keywords]
-      ticker_search_term = TickerSearchTerm.new(@keywords)
-      @tickers = Ticker.where(
-        ticker_search_term.where_clause,
-        ticker_search_term.where_args).
-        order(ticker_search_term.order)
-    else    
-      @tickers = Ticker.all
-    end
-  end
 
+
+  def index
+    @tickers = Ticker.all
+    
+    if params[:keywords].present?
+      @tickers = @tickers.where("name ILIKE ? OR full_name ILIKE ?", 
+                               "%#{params[:keywords]}%", 
+                               "%#{params[:keywords]}%")
+    end
+    
+    if params[:sort].present?
+      direction = params[:direction] || 'asc'
+      @tickers = @tickers.order("#{params[:sort]} #{direction}")
+    else
+      @tickers = @tickers.order(name: :asc)
+    end
+    
+    # Add pagination
+    @tickers = @tickers.paginate(page: params[:page], per_page: 20)
+  end
+  
   def list_tickers
     if params[:keywords].present?
       @keywords = params[:keywords]

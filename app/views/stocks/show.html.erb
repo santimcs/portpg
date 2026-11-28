@@ -56,8 +56,13 @@
 </p>
 
 <p>
+  <strong>Stock Id:</strong>
+  <%= @stock.id  %>
+</p>
+
+<p>
   <strong>Ticker:</strong>
-  <%= @stock.ticker %>
+  <%= @stock.ticker.name + ' ' + @stock.ticker.id.to_s %>
 </p>
 
 <%= link_to 'Edit', edit_stock_path(@stock) %> |

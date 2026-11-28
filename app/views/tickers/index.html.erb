@@ -24,6 +24,7 @@
       <th>Subsector</th>
       <th>Market</th>
       <th>Website</th>
+      <th>Id</th>      
       <th>Show</th>     
     </tr>
   </thead>
@@ -41,6 +42,7 @@
         <% else %>
           <td>Dummy</td>
         <% end %>
+        <td><%= ticker.id %></td>        
         <td><%= link_to 'Show', ticker, target: "_blank", class: "btn btn-primary" %></td>
       </tr>
     <% end %>
@@ -50,3 +52,44 @@
 <br>
 
 <%= link_to 'New Ticker', new_ticker_path %>
+
+<!-- Custom Pagination -->
+<div style="padding: 20px 0; text-align: center;">
+  <div style="display: inline-block;">
+
+    <span style="float: left; margin-right: 30px; padding: 8px 0; color: #666;">
+      <% start_index = (@tickers.current_page - 1) * @tickers.per_page + 1 %>
+      <% end_index   = [start_index + @tickers.size - 1, @tickers.total_entries].min %>
+      Showing <%= start_index %> - <%= end_index %> of <%= @tickers.total_entries %> tickers
+    </span>
+    
+    <ul style="list-style: none; margin: 0; padding: 0; float: left; display: inline-block;">
+      <li style="display: inline-block; margin: 0 2px;">
+        <%= link_to '‹ Prev', tickers_path(page: @tickers.current_page - 1) if @tickers.current_page > 1 %>
+        <%= link_to '‹ Prev', '#', style: 'color: #999; pointer-events: none;' if @tickers.current_page == 1 %>
+      </li>
+      
+      <% (1..@tickers.total_pages).each do |page| %>
+        <% if page == @tickers.current_page %>
+          <li style="display: inline-block; margin: 0 2px;">
+            <span style="display: inline-block; padding: 6px 12px; background: #007bff; color: #fff; border-radius: 4px;"><%= page %></span>
+          </li>
+        <% elsif page == 1 || page == @tickers.total_pages || (page - @tickers.current_page).abs <= 2 %>
+          <li style="display: inline-block; margin: 0 2px;">
+            <%= link_to page, tickers_path(page: page), style: 'display: inline-block; padding: 6px 12px; border: 1px solid #ddd; border-radius: 4px; text-decoration: none; color: #337ab7; background: #fff;' %>
+          </li>
+        <% elsif page == 2 || page == @tickers.total_pages - 1 %>
+          <li style="display: inline-block; margin: 0 2px;">
+            <span style="display: inline-block; padding: 6px 8px; color: #999;">…</span>
+          </li>
+        <% end %>
+      <% end %>
+      
+      <li style="display: inline-block; margin: 0 2px;">
+        <%= link_to 'Next ›', tickers_path(page: @tickers.current_page + 1) if @tickers.current_page < @tickers.total_pages %>
+        <%= link_to 'Next ›', '#', style: 'color: #999; pointer-events: none;' if @tickers.current_page == @tickers.total_pages %>
+      </li>
+    </ul>
+    <div style="clear: both;"></div>
+  </div>
+</div>

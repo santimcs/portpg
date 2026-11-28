@@ -1,8 +1,26 @@
 <p id="notice"><%= notice %></p>
 <% content_for :title, 'Stocks' %>
-<h1>Stocks</h1>
 
-<table class="table table-striped table-hover">
+<h3>Stocks</h3>
+
+<section class="search-form">
+  <%= form_for :stocks, method: :get do |f| %>
+    <div class="input-group input-group-md">
+      <%= label_tag :keywords, nil, class: "sr-only" %>
+      <%= text_field_tag :keywords, nil,
+            placeholder: "Stock Name",
+            class: "form-control input-md" %>
+      <span class="input-group-btn">
+        <%= submit_tag "Find Stocks",
+              class: "btn btn-primary btn-md" %>
+      </span>
+    </div>
+  <% end %>
+</section>
+
+<br/>
+
+<table id="stocks" class="display table table-striped table-hover">
   <thead>
     <tr>
       <th>Name</th>
@@ -16,24 +34,25 @@
       <th>Market cap</th>
       <th>Volume</th>
       <th>Beta</th>
+      <th>Actions</th>
     </tr>
   </thead>
 
   <tbody>
     <% @stocks.each do |stock| %>
       <tr>
-        <td><%= stock.name %></td>
+        <td><%= link_to stock.name, stock_path(stock) %></td>
         <td><%= stock.market %></td>
-        <td><%= stock.price %></td>
-        <td><%= stock.max_price %></td>
-        <td><%= stock.min_price %></td>
+        <td><%= number_with_precision(stock.price, precision: 2) %></td>
+        <td><%= number_with_precision(stock.max_price, precision: 2) %></td>
+        <td><%= number_with_precision(stock.min_price, precision: 2) %></td>
         <td><%= stock.pe %></td>
         <td><%= stock.pbv %></td>
-        <td><%= stock.paid_up %></td>
-        <td><%= stock.market_cap %></td>
-        <td><%= stock.daily_volume %></td>
+        <td><%= number_with_precision(stock.paid_up, precision: 0, delimiter: ',') %></td>
+        <td><%= number_with_precision(stock.market_cap, precision: 0, delimiter: ',') %></td>
+        <td><%= number_with_precision(stock.daily_volume, precision: 0, delimiter: ',') %></td>
         <td><%= stock.beta %></td>
-
+        <td><%= link_to 'Show', stock, class: "btn btn-primary btn-sm" %></td>
       </tr>
     <% end %>
   </tbody>
@@ -42,3 +61,45 @@
 <br>
 
 <%= link_to 'New Stock', new_stock_path %>
+
+
+<!-- Custom Pagination -->
+<div style="padding: 20px 0; text-align: center;">
+  <div style="display: inline-block;">
+
+    <span style="float: left; margin-right: 30px; padding: 8px 0; color: #666;">
+      <% start_index = (@stocks.current_page - 1) * @stocks.per_page + 1 %>
+      <% end_index   = [start_index + @stocks.size - 1, @stocks.total_entries].min %>
+      Showing <%= start_index %> - <%= end_index %> of <%= @stocks.total_entries %> stocks
+    </span>
+    
+    <ul style="list-style: none; margin: 0; padding: 0; float: left; display: inline-block;">
+      <li style="display: inline-block; margin: 0 2px;">
+        <%= link_to '‹ Prev', stocks_path(page: @stocks.current_page - 1) if @stocks.current_page > 1 %>
+        <%= link_to '‹ Prev', '#', style: 'color: #999; pointer-events: none;' if @stocks.current_page == 1 %>
+      </li>
+      
+      <% (1..@stocks.total_pages).each do |page| %>
+        <% if page == @stocks.current_page %>
+          <li style="display: inline-block; margin: 0 2px;">
+            <span style="display: inline-block; padding: 6px 12px; background: #007bff; color: #fff; border-radius: 4px;"><%= page %></span>
+          </li>
+        <% elsif page == 1 || page == @stocks.total_pages || (page - @stocks.current_page).abs <= 2 %>
+          <li style="display: inline-block; margin: 0 2px;">
+            <%= link_to page, stocks_path(page: page), style: 'display: inline-block; padding: 6px 12px; border: 1px solid #ddd; border-radius: 4px; text-decoration: none; color: #337ab7; background: #fff;' %>
+          </li>
+        <% elsif page == 2 || page == @stocks.total_pages - 1 %>
+          <li style="display: inline-block; margin: 0 2px;">
+            <span style="display: inline-block; padding: 6px 8px; color: #999;">…</span>
+          </li>
+        <% end %>
+      <% end %>
+      
+      <li style="display: inline-block; margin: 0 2px;">
+        <%= link_to 'Next ›', stocks_path(page: @stocks.current_page + 1) if @stocks.current_page < @stocks.total_pages %>
+        <%= link_to 'Next ›', '#', style: 'color: #999; pointer-events: none;' if @stocks.current_page == @stocks.total_pages %>
+      </li>
+    </ul>
+    <div style="clear: both;"></div>
+  </div>
+</div>

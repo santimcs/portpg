@@ -4,7 +4,20 @@ class StocksController < ApplicationController
   # GET /stocks
   # GET /stocks.json
   def index
-    @stocks = Stock.order('name asc')
+    @stocks = Stock.all
+    
+    if params[:keywords].present?
+      @stocks = @stocks.where("name ILIKE ?", "%#{params[:keywords]}%")
+    end
+    
+    if params[:sort].present?
+      direction = params[:direction] || 'asc'
+      @stocks = @stocks.order("#{params[:sort]} #{direction}")
+    else
+      @stocks = @stocks.order(name: :asc)
+    end
+    
+    @stocks = @stocks.paginate(page: params[:page], per_page: 20)
   end
 
   # GET /stocks/1
@@ -23,19 +36,21 @@ class StocksController < ApplicationController
 
   # POST /stocks
   # POST /stocks.json
-  def create
-    @stock = Stock.new(stock_params)
 
-    respond_to do |format|
-      if @stock.save
-        format.html { redirect_to @stock, notice: 'Stock was successfully created.' }
-        format.json { render :show, status: :created, location: @stock }
-      else
-        format.html { render :new }
-        format.json { render json: @stock.errors, status: :unprocessable_entity }
-      end
+
+  def create
+  @stock = Stock.new(stock_params)
+
+  respond_to do |format|
+    if @stock.save
+      format.html { redirect_to @stock, notice: 'Stock was successfully created.' }
+      format.json { render :show, status: :created, location: @stock }
+    else
+      format.html { render :new }
+      format.json { render json: @stock.errors, status: :unprocessable_entity }
     end
   end
+end
 
   # PATCH/PUT /stocks/1
   # PATCH/PUT /stocks/1.json
@@ -62,13 +77,14 @@ class StocksController < ApplicationController
   end
 
   private
-    # Use callbacks to share common setup or constraints between actions.
+  
     def set_stock
       @stock = Stock.find(params[:id])
     end
 
-    # Never trust parameters from the scary internet, only allow the white list through.
     def stock_params
-      params.require(:stock).permit(:name, :market, :price, :max_price, :min_price, :pe, :pbv, :paid_up, :market_cap, :daily_volume, :beta, :ticker)
+      params.require(:stock).permit(:name, :market, :price, :max_price, :min_price, 
+                                   :pe, :pbv, :paid_up, :market_cap, :daily_volume, :beta)
     end
+
 end
